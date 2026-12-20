@@ -275,7 +275,10 @@ export function createInitializer(config: APIConfig, logger: LoggerInterface): (
 			logger.info('Service singletons initialized');
 			await getCustomBadgeCatalog().initialize();
 			logger.info('Custom badge catalog initialized');
-			if (!config.dev.testModeEnabled) {
+			// Test mode skips JetStream for runs with no NATS, but the embedded worker
+			// (the monolith image) can't start without it. Keep it when the worker is embedded
+			// so a test-mode monolith, such as the Nevi e2e image, still boots.
+			if (!config.dev.testModeEnabled || config.worker.embedded) {
 				jsConnectionManager = new JetStreamConnectionManager({
 					url: config.nats.jetStreamUrl,
 					token: config.nats.authToken || undefined,

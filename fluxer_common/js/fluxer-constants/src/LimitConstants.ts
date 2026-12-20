@@ -57,7 +57,8 @@ export const MAX_POLL_DURATION_HOURS = 768;
 export const MAX_ATTACHMENTS_PER_MESSAGE = 10;
 export const MAX_EMBEDS_PER_MESSAGE = 10;
 export const MAX_UNFURLED_EMBEDS_PER_MESSAGE = 20;
-export const MAX_REACTIONS_PER_MESSAGE = 30;
+// Fork: raised from 30 so the Nevi e2e suite can react with every emoji it tests on one message.
+export const MAX_REACTIONS_PER_MESSAGE = 5000;
 export const MAX_USERS_PER_MESSAGE_REACTION = 1_000_000;
 export const MAX_ATTACHMENT_ALT_TEXT_LENGTH = 4096;
 export const MAX_KATEX_RENDER_SOURCE_LENGTH = 1024;
