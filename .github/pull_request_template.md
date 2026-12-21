@@ -1,32 +1,15 @@
+Resolves https://feedback.fluxer.com/p/
+
+<!-- Repeat this line for each feedback.fluxer.com post this resolves, up to 20. Read https://docs.fluxer.com/contributing/ first: only approved contributors can open pull requests. -->
+
 ## Summary
 
-<!-- A few bullets is perfect: what changed, why it changed, and anything reviewers should pay attention to. -->
+<!-- State what changes and why. -->
 
-- **What:**
-- **Why:**
-- **Notes for reviewers:**
+## Correctness and risk
 
-## How to verify
+<!-- State why the change is correct, the invariants it preserves, and what fails if it is wrong. -->
 
-<!-- Concrete steps to validate the change. Include screenshots/recordings for UI changes when helpful. -->
+## Verification
 
-1.
-2.
-3.
-
-## Tests
-
-<!-- List what you ran, or explain why tests weren't added/changed. -->
-
-- [ ] Added/updated unit tests (where it makes sense)
-- [ ] Manual verification:
-
-## Checklist
-
-- [ ] PR targets `canary`
-- [ ] PR title follows Conventional Commits (mostly lowercase)
-- [ ] CI is green (or I'm actively addressing failures)
-
-## Screenshots / recordings (UI changes)
-
-<!-- Drag and drop images/videos here. -->
+<!-- List the commands and manual checks performed. State anything not verified. -->

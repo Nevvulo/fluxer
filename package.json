@@ -2,56 +2,50 @@
 	"name": "fluxer",
 	"private": true,
 	"scripts": {
-		"build": "turbo run build",
-		"dev": "sh scripts/run_dev.sh",
-		"dev:docs": "cd fluxer_docs && npx mint dev --no-open",
-		"dev:cassandra": "FLUXER_DATABASE=cassandra sh scripts/run_dev.sh",
-		"docs:generate": "node fluxer_docs/scripts/generate_resources.mjs && node fluxer_docs/scripts/generate_config.mjs && node fluxer_docs/scripts/generate_media_proxy.mjs",
-		"docs:generate:config": "node fluxer_docs/scripts/generate_config.mjs",
-		"docs:generate:media-proxy": "node fluxer_docs/scripts/generate_media_proxy.mjs",
-		"docs:generate:resources": "node fluxer_docs/scripts/generate_resources.mjs",
-		"i18n:generate": "pnpm --filter @fluxer/i18n generate:types",
-		"i18n:prune:apply": "pnpm --filter @fluxer/i18n prune:apply",
-		"i18n:prune:dry": "pnpm --filter @fluxer/i18n prune:dry",
-		"i18n:typecheck": "pnpm --filter @fluxer/errors --filter @fluxer/email --filter @fluxer/marketing typecheck",
-		"knip": "pnpm --filter fluxer_app i18n:compile && FLUXER_CONFIG=config/config.test.json knip",
-		"lint": "turbo run lint",
-		"schema:generate": "pnpm --filter @fluxer/config run generate && node fluxer_docs/scripts/generate_config.mjs",
-		"test": "turbo run test --filter='!@fluxer/integration'",
-		"test:integration": "pnpm --filter @fluxer/integration test",
-		"typecheck": "turbo run typecheck"
-	},
-	"prettier": {
-		"bracketSpacing": false,
-		"printWidth": 120,
-		"singleQuote": true,
-		"tabWidth": 2,
-		"useTabs": true
+		"build": "cargo run -p fluxer-dev -- build",
+		"dev": "cargo run -p fluxer-dev -- dev",
+		"dev:bootstrap": "cargo run -p fluxer-dev -- bootstrap",
+		"dev:cassandra:apply": "cargo run -p fluxer-dev -- cassandra apply",
+		"dev:cassandra:diff": "cargo run -p fluxer-dev -- cassandra diff",
+		"dev:cassandra:verify": "cargo run -p fluxer-dev -- cassandra verify",
+		"dev:desktop:app": "cargo run -p fluxer-dev -- desktop app",
+		"dev:desktop:build": "cargo run -p fluxer-dev -- desktop build",
+		"dev:desktop:deps": "cargo run -p fluxer-dev -- desktop deps",
+		"dev:desktop:install": "cargo run -p fluxer-dev -- desktop install",
+		"dev:desktop:package": "cargo run -p fluxer-dev -- desktop package",
+		"dev:desktop:pkgs": "cargo run -p fluxer-dev -- desktop pkgs",
+		"dev:desktop:run": "cargo run -p fluxer-dev -- desktop run",
+		"dev:infra:restart": "pnpm dev:infra:stop && pnpm dev:infra:start",
+		"dev:infra:start": "cargo run -p fluxer-dev -- infra start",
+		"dev:infra:status": "cargo run -p fluxer-dev -- infra status",
+		"dev:infra:stop": "cargo run -p fluxer-dev -- infra stop",
+		"dev:services": "cargo run -p fluxer-dev -- rust-services",
+		"dev:tunnel": "cargo run -p fluxer-dev -- dev --cloudflare-tunnel",
+		"dev:tunnel:configure": "cargo run -p fluxer-dev -- tunnel configure",
+		"dev:tunnel:env": "cargo run -p fluxer-dev -- tunnel print-env",
+		"dev:tunnel:run": "cargo run -p fluxer-dev -- tunnel run",
+		"docs:build": "pnpm --filter fluxer_docs build",
+		"docs:dev": "pnpm --filter fluxer_docs dev",
+		"docs:typecheck": "pnpm --filter fluxer_docs typecheck",
+		"i18n:compile": "pnpm --filter fluxer_app i18n:compile && pnpm --filter @fluxer/i18n static:sync && pnpm --filter @fluxer/i18n generate:types && pnpm --filter @pkgs/email html:compile",
+		"i18n:refresh": "pnpm --filter fluxer_app i18n:refresh",
+		"i18n:source-sync": "pnpm i18n:refresh && pnpm i18n:compile",
+		"knip": "tools/ci/run.sh ci --step knip",
+		"lint": "biome ci && eslint . --max-warnings 0 && pnpm --filter fluxer_app theming:data-flx:check",
+		"lint:gleam": "fluxer_gateway/scripts/lint.sh",
+		"openapi:generate": "pnpm --filter @fluxer/openapi generate",
+		"openapi:validate": "pnpm --filter @fluxer/openapi validate",
+		"test": "tools/ci/run.sh ci --step test",
+		"typecheck": "tools/ci/run.sh ci --step typecheck"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
-		"@vitest/coverage-v8": "catalog:",
+		"eslint": "catalog:",
+		"eslint-plugin-react-google-translate": "catalog:",
 		"knip": "catalog:",
-		"turbo": "^2.8.3"
+		"typescript": "catalog:",
+		"typescript-eslint": "catalog:",
+		"vite": "catalog:"
 	},
-	"packageManager": "pnpm@10.29.3",
-	"pnpm": {
-		"peerDependencyRules": {
-			"allowedVersions": {
-				"react": "*"
-			},
-			"ignoreMissing": [
-				"webpack",
-				"babel-plugin-macros"
-			]
-		},
-		"overrides": {
-			"@lingui/swc-plugin": "catalog:",
-			"@rspack/cli": "catalog:",
-			"@rspack/core": "catalog:"
-		},
-		"patchedDependencies": {
-			"@phosphor-icons/react@2.1.10": "patches/@phosphor-icons__react@2.1.10.patch"
-		}
-	}
+	"packageManager": "pnpm@11.27.0"
 }

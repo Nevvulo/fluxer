@@ -1,170 +1,104 @@
-> [!NOTE]
-> Learn about the developer behind Fluxer, the goals of the project, the tech stack, and what's coming next.
->
-> [Read the launch blog post](https://blog.fluxer.app/how-i-built-fluxer-a-discord-like-chat-app/) · [View full roadmap](https://blog.fluxer.app/roadmap-2026/)
-
 <p align="center">
-  <img src="./media/logo-graphic.png" alt="Fluxer graphic logo" width="400">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-color.svg">
+    <img alt="Fluxer" src="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-color.svg" width="320">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://fluxer.app/donate">
-    <img src="https://img.shields.io/badge/Donate-fluxer.app%2Fdonate-brightgreen" alt="Donate" /></a>
-  <a href="https://docs.fluxer.app">
-    <img src="https://img.shields.io/badge/Docs-docs.fluxer.app-blue" alt="Documentation" /></a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-AGPLv3-purple" alt="AGPLv3 License" /></a>
+  Free and open source chat for friends, groups and communities.
 </p>
 
-# Fluxer
+<p align="center">
+  <a href="https://fluxer.com/download">Download</a> ·
+  <a href="https://docs.fluxer.com">Docs</a> ·
+  <a href="https://docs.fluxer.com/operator/">Self-hosting</a> ·
+  <a href="https://feedback.fluxer.com">Feedback</a> ·
+  <a href="https://docs.fluxer.com/contributing/">Contributing</a> ·
+  <a href="https://fluxer.com/security">Security</a>
+</p>
 
-Fluxer is a **free and open source instant messaging and VoIP platform** for friends, groups, and communities. Self-host it and every feature is unlocked.
+<p align="center"><sub>Looking for the iOS and Android app? It has its own repository, <a href="https://github.com/fluxerapp/flutter_client">fluxerapp/flutter_client</a>.</sub></p>
 
-## Quick links
+<p align="center">
+  <img src="https://fluxer.app/static/img/screenshots-desktop-readme-1920w.9f7c8fdb2760d49b.png" alt="Fluxer on a desktop monitor and a phone" width="720">
+</p>
 
-- [Self-hosting guide](https://docs.fluxer.app/self-hosting)
-- [Documentation](https://docs.fluxer.app)
-- [Donate to support development](https://fluxer.app/donate)
-- [Security](https://fluxer.app/security)
+Fluxer is a chat app with messages, voice and video calls and screen sharing. Use it on fluxer.com, in the desktop and mobile apps, or run your own instance. This repository has the API, the gateway, the web and desktop apps, the admin panel, the docs and everything a self-hosted instance runs.
 
-## Features
+> [!IMPORTANT]
+> GitHub Issues and Discussions are closed. Post bug reports and feature requests on [feedback.fluxer.com](https://feedback.fluxer.com), where you sign in with your Fluxer account to post, vote and follow updates.
 
-<img src="./media/app-showcase.png" alt="Fluxer showcase" align="right" width="45%" />
+## Download
 
-**Real-time messaging** – typing indicators, reactions, and threaded replies.
+| Platform | Get Fluxer |
+| --- | --- |
+| Windows | Installer for [x64][win-x64] or [ARM64][win-arm64] |
+| macOS | [Disk image][mac-dmg] for Apple silicon and Intel |
+| Linux | [Flathub][flathub], or a [package repository][docs-linux] for apt, dnf, pacman or Flatpak |
+| Android | [Google Play][android-play], or an [APK or Obtainium][android-apk] |
+| iOS | [App Store][ios-appstore] |
+| Browser | [fluxer.com/app](https://fluxer.com/app), with nothing to install |
 
-**Voice & video** – calls in communities and DMs with screen sharing, powered by LiveKit.
-
-**Rich media** – link previews, image and video attachments, and GIF search via KLIPY.
-
-**Communities and channels** – text and voice channels organised into categories with granular permissions.
-
-**Custom expressions** – upload custom emojis and stickers for your community.
-
-**Self-hostable** – run your own instance with full control of your data and no vendor lock-in.
-
-> [!NOTE]
-> Native mobile apps and federation are top priorities. If you'd like to support this work, [donations](https://fluxer.app/donate) are greatly appreciated. You can also share feedback by emailing developers@fluxer.app.
+Portable Windows builds and deb, rpm, AppImage and tar.gz files for Linux are on the [download page](https://fluxer.com/download). The mobile app has its own repository, [fluxerapp/flutter_client](https://github.com/fluxerapp/flutter_client).
 
 ## Self-hosting
 
-> [!NOTE]
-> New to Fluxer? Follow the [self-hosting guide](https://docs.fluxer.app/self-hosting) for step-by-step setup instructions.
+Fluxer runs on a 64-bit Linux machine as one container, one systemd service or one Kubernetes pod. The [self-hosting guide][docs-selfhost] has the [requirements][docs-requirements] and each setup. [rexctl][docs-rexctl] is an optional helper that installs and looks after Fluxer on Docker, Podman or systemd. To build the release tarball and container image yourself, see [Building from source][docs-build].
 
-TBD
+## Repository layout
 
-### Deployment helpers
+| Folder | What's in it |
+| --- | --- |
+| [`fluxer_api`](fluxer_api) | The API and its background worker, in TypeScript |
+| [`fluxer_gateway`](fluxer_gateway) | The real-time gateway, in Gleam on the Erlang VM |
+| [`fluxer_app`](fluxer_app) | The web app, which the desktop app also uses |
+| [`fluxer_desktop`](fluxer_desktop) | The Electron desktop app and its native modules |
+| [`fluxer_media_proxy`](fluxer_media_proxy) | Serves and processes images and video, in Rust and C |
+| [`fluxer_admin`](fluxer_admin) | The admin panel, in Rust |
+| [`fluxer_native`](fluxer_native) | `fluxerd`, the Go supervisor a self-hosted instance runs |
+| [`fluxer_rexctl`](fluxer_rexctl) | `rexctl`, the Go command that installs and runs an instance |
+| [`fluxer_docs`](fluxer_docs) | The source of [docs.fluxer.com](https://docs.fluxer.com) |
 
-- [`livekitctl`](./fluxer_devops/livekitctl/README.md) – bootstrap a LiveKit SFU for voice and video
+The [full layout][docs-layout] lists the Rust services, shared code, tools and packaging.
 
 ## Development
 
-### Tech stack
-
-- [TypeScript](https://www.typescriptlang.org/) and [Node.js](https://nodejs.org/) for backend services
-- [Hono](https://hono.dev/) as the web framework for all HTTP services
-- [Erlang/OTP](https://www.erlang.org/) for the real-time WebSocket gateway (message routing and presence)
-- [React](https://react.dev/) and [Electron](https://www.electronjs.org/) for the desktop and web client
-- [Rust](https://www.rust-lang.org/) compiled to WebAssembly for performance-critical client code
-- [SQLite](https://www.sqlite.org/) for storage by default, with optional [Cassandra](https://cassandra.apache.org/) for distributed deployments
-- [Meilisearch](https://www.meilisearch.com/) for full-text search and indexing
-- [Valkey](https://valkey.io/) (Redis-compatible) for caching, rate limiting, and ephemeral coordination
-- [LiveKit](https://livekit.io/) for voice and video infrastructure
-
-### Devenv development environment
-
-Fluxer supports development through **devenv** only. It provides a reproducible Nix environment and a single, declarative process manager for the dev stack.
-
-1. Install Nix and devenv using the [devenv getting started guide](https://devenv.sh/getting-started/).
-2. Enter the environment:
-
-```bash
-devenv shell
-```
-
-If you use direnv, the repo includes a `.envrc` that loads devenv automatically – run `direnv allow` once.
-
-### Getting started
-
-Start all services and the development server with:
-
-```bash
-devenv up
-```
-
-Open the instance in a browser at your dev server URL (e.g. `http://localhost:48763/`).
-
-Emails sent during development (verification codes, notifications, etc.) are captured by a local Mailpit instance. Access the inbox at your dev server URL + `/mailpit/` (e.g. `http://localhost:48763/mailpit/`).
-
-### Voice on a remote VM
-
-If you develop on a remote VM behind Cloudflare Tunnels (or a similar HTTP-only tunnel), voice and video won't work out of the box. Cloudflare Tunnels only proxy HTTP/WebSocket traffic, so WebRTC media transport needs a direct path to the server. Open these ports on the VM's firewall:
-
-| Port        | Protocol | Purpose          |
-| ----------- | -------- | ---------------- |
-| 3478        | UDP      | TURN/STUN        |
-| 7881        | TCP      | ICE-TCP fallback |
-| 50000-50100 | UDP      | RTP/RTCP media   |
-
-The bootstrap script configures LiveKit automatically based on `domain.base_domain` in your `config.json`. When set to a non-localhost domain, it enables external IP discovery so clients can connect directly for media while signaling continues through the tunnel.
-
-### Devcontainer (experimental)
-
-There is experimental support for developing in a **VS Code Dev Container** / GitHub Codespace without Nix. The `.devcontainer/` directory provides a Docker Compose setup with all required tooling and backing services.
-
-```bash
-# Inside the dev container, start all processes:
-process-compose -f .devcontainer/process-compose.yml up
-```
-
-Open the app at `http://localhost:48763` and the dev email inbox at `http://localhost:48763/mailpit/`. Predefined VS Code debugging targets are available in `.vscode/launch.json`.
-
-> [!WARNING]
-> Bluesky OAuth is disabled in the devcontainer because it requires HTTPS. All other features work normally.
-
-### Documentation
-
-To develop the documentation site with live preview:
-
-```bash
-pnpm dev:docs
-```
+The repository has a dev container with the tools and services you need to run Fluxer from source. [Set up a development environment][docs-devenv] shows how to open it, run the whole stack with `pnpm dev` and run the checks CI runs. To package the desktop app for a Linux distribution, follow [fluxer_desktop/PACKAGING.md](fluxer_desktop/PACKAGING.md).
 
 ## Contributing
 
-Fluxer is **free and open source software** licensed under **AGPLv3**. Contributions are welcome.
+Read the [contributing guide][docs-contributing] before you open a pull request. Each pull request needs a maintainer's go-ahead on its feedback post first. You have to write everything you submit yourself, and the [AI rules][docs-ai] say what that includes. The [code of conduct][docs-conduct] applies to everything in this repository. You can also [translate Fluxer on Weblate](https://weblate.fluxer.tools).
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for development processes and how to propose changes, and [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) for community guidelines.
+## Roadmap and governance
 
-## Security
+The [roadmap](https://fluxer.com/roadmap) shows what we're working on and what comes next. [fluxer.com/governance](https://fluxer.com/governance) says who makes decisions about Fluxer and how maintainers work.
 
-Report vulnerabilities at [fluxer.app/security](https://fluxer.app/security). Do not use public issues for security reports.
+## Funding
 
-<details>
-<summary><strong>License</strong></summary>
-<br>
+Fluxer is funded by the people who use fluxer.com, through optional purchases and [donations](https://fluxer.com/donate), and it has no outside investors. Organisations can [donate](https://fluxer.com/donate?type=business) or [fund a piece of Fluxer's open source work](https://fluxer.com/help/fund-fluxer) with a grant, and every way to fund Fluxer is in [funding.json](https://fluxer.com/funding.json).
 
-Copyright (c) 2026 Fluxer Contributors
+## Security, licence and trademarks
 
-Licensed under the [GNU Affero General Public License v3](./LICENSE):
+Report security problems privately through [fluxer.com/security](https://fluxer.com/security), never in public.
 
-```text
-Copyright (c) 2026 Fluxer Contributors
+The source code is licensed under [AGPL-3.0-or-later](LICENSE). Fluxer artwork, such as the logo, icons, badges and default avatars, is licensed under [CC BY-SA 4.0](fluxer_static/LICENSE), and third-party material keeps its own terms, listed in [THIRD_PARTY_LICENSES.md](fluxer_static/THIRD_PARTY_LICENSES.md). Use of the Fluxer name and logo follows the [name and marks policy](https://fluxer.com/governance#name-and-marks).
 
-This program is free software: you can redistribute it and/or modify it under
-the terms of the GNU Affero General Public License as published by the Free
-Software Foundation, either version 3 of the License, or (at your option) any
-later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT
-ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
-details.
-
-You should have received a copy of the GNU Affero General Public License along
-with this program. If not, see https://www.gnu.org/licenses/
-```
-
-See [`LICENSING.md`](./LICENSING.md) for details on commercial licensing and the CLA.
-
-</details>
+[win-x64]: https://pkgs.fluxer.com/desktop/stable/win32/x64/latest/setup
+[win-arm64]: https://pkgs.fluxer.com/desktop/stable/win32/arm64/latest/setup
+[mac-dmg]: https://pkgs.fluxer.com/desktop/stable/darwin/arm64/latest/dmg
+[flathub]: https://flathub.org/apps/app.fluxer.Fluxer
+[android-play]: https://play.google.com/store/apps/details?id=com.fluxer
+[android-apk]: https://fluxer.com/download/android
+[ios-appstore]: https://apps.apple.com/app/id6761338365
+[docs-linux]: https://docs.fluxer.com/downloads/linux-repositories/
+[docs-selfhost]: https://docs.fluxer.com/operator/
+[docs-requirements]: https://docs.fluxer.com/operator/requirements/
+[docs-rexctl]: https://docs.fluxer.com/operator/with-rexctl/
+[docs-build]: https://docs.fluxer.com/operator/build-from-source/
+[docs-devenv]: https://docs.fluxer.com/development-environment/
+[docs-layout]: https://docs.fluxer.com/development-environment/#repository-layout
+[docs-contributing]: https://docs.fluxer.com/contributing/
+[docs-ai]: https://docs.fluxer.com/contributing/#ai-tools
+[docs-conduct]: https://docs.fluxer.com/code-of-conduct/

@@ -1,75 +1,66 @@
 {
 	"name": "Fluxer",
 	"dockerComposeFile": "docker-compose.yml",
-	"service": "app",
-	"workspaceFolder": "/workspace",
-
-	"features": {
-		"ghcr.io/devcontainers/features/node:1": {
-			"version": "24",
-			"pnpmVersion": "10.29.3"
-		},
-		"ghcr.io/devcontainers/features/go:1": {
-			"version": "1.24"
-		},
-		"ghcr.io/devcontainers/features/rust:1": {
-			"version": "1.93.0",
-			"targets": "wasm32-unknown-unknown"
-		},
-		"ghcr.io/devcontainers/features/python:1": {
-			"version": "os-provided",
-			"installTools": false
-		}
+	"service": "workspace",
+	"workspaceFolder": "/workspaces/fluxer",
+	"shutdownAction": "stopCompose",
+	"remoteUser": "vscode",
+	"hostRequirements": {
+		"cpus": 4,
+		"memory": "8gb",
+		"storage": "32gb"
 	},
-
-	"onCreateCommand": ".devcontainer/on-create.sh",
-
 	"remoteEnv": {
-		"FLUXER_CONFIG": "${containerWorkspaceFolder}/config/config.json",
-		"FLUXER_DATABASE": "sqlite"
+		"DOCKER_HOST": "unix:///var/run/docker.sock"
 	},
-
-	"forwardPorts": [48763, 6379, 7700, 7880],
-
+	"runServices": ["workspace", "postgres", "valkey", "nats", "livekit", "meilisearch", "mailpit"],
+	"forwardPorts": [3000, 8088, 8080, 8771, 8082, 8773, 3020, 8333],
 	"portsAttributes": {
-		"48763": {
-			"label": "Fluxer (Caddy)",
-			"onAutoForward": "openBrowser",
-			"protocol": "http"
+		"8088": {
+			"label": "Fluxer dev proxy",
+			"onAutoForward": "notify"
 		},
-		"6379": {
-			"label": "Valkey",
-			"onAutoForward": "silent"
+		"3000": {
+			"label": "Rspack dev server"
 		},
-		"7700": {
-			"label": "Meilisearch",
-			"onAutoForward": "silent"
+		"3020": {
+			"label": "Fluxer admin"
 		},
-		"7880": {
-			"label": "LiveKit",
-			"onAutoForward": "silent"
+		"8333": {
+			"label": "SeaweedFS S3"
 		},
-		"9229": {
-			"label": "Node.js Debugger",
-			"onAutoForward": "silent"
+		"8773": {
+			"label": "Fluxer app proxy"
 		}
 	},
-
+	"postCreateCommand": "bash /workspaces/fluxer/.devcontainer/fix-docker-socket.sh && bash /workspaces/fluxer/.devcontainer/fix-workspace-permissions.sh && bash /workspaces/fluxer/.devcontainer/direnv-allow.sh && cargo run -p fluxer-dev -- bootstrap",
+	"postStartCommand": "bash /workspaces/fluxer/.devcontainer/fix-docker-socket.sh && bash /workspaces/fluxer/.devcontainer/fix-workspace-permissions.sh && bash /workspaces/fluxer/.devcontainer/direnv-allow.sh && cargo run -p fluxer-dev -- post-start",
 	"customizations": {
 		"vscode": {
-			"extensions": [
-				"TypeScriptTeam.native-preview",
-				"biomejs.biome",
-				"clinyong.vscode-css-modules",
-				"pgourlain.erlang",
-				"golang.go",
-				"rust-lang.rust-analyzer"
-			],
 			"settings": {
-				"typescript.preferences.includePackageJsonAutoImports": "auto",
-				"typescript.suggest.autoImports": true,
-				"typescript.experimental.useTsgo": true
-			}
+				"editor.defaultFormatter": "biomejs.biome",
+				"search.exclude": {
+					"fluxer_gateway/build": true,
+					"fluxer_gateway/bouncer/build": true,
+					"fluxer_gateway/bouncer_proto/build": true
+				},
+				"json.schemaDownload.trustedDomains": {
+					"http://json-schema.org/draft-07/schema#": true,
+					"https://unpkg.com/knip%406/schema.json": true,
+					"https://json.schemastore.org/tsconfig": true
+				}
+			},
+			"extensions": [
+				"biomejs.biome",
+				"rust-lang.rust-analyzer",
+				"tamasfe.even-better-toml",
+				"TypeScriptTeam.native-preview",
+				"unifiedjs.vscode-mdx",
+				"gleam.gleam",
+				"clinyong.vscode-css-modules",
+				"EditorConfig.EditorConfig",
+				"mkhl.direnv"
+			]
 		}
 	}
 }

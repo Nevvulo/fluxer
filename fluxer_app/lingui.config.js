@@ -1,26 +1,14 @@
-/*
- * Copyright (C) 2026 Fluxer Contributors
- *
- * This file is part of Fluxer.
- *
- * Fluxer is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Fluxer is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with Fluxer. If not, see <https://www.gnu.org/licenses/>.
- */
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
-module.exports = {
+import {formatter} from '@lingui/format-po';
+
+export default {
 	locales: [
 		'ar',
+		'be',
 		'bg',
+		'bn',
+		'ca',
 		'cs',
 		'da',
 		'de',
@@ -30,6 +18,7 @@ module.exports = {
 		'es-ES',
 		'es-419',
 		'fi',
+		'fil',
 		'fr',
 		'he',
 		'hi',
@@ -40,14 +29,20 @@ module.exports = {
 		'ja',
 		'ko',
 		'lt',
+		'lv',
 		'nl',
 		'no',
 		'pl',
 		'pt-BR',
+		'pt-PT',
 		'ro',
 		'ru',
+		'sk',
+		'sl',
+		'sq',
 		'sv-SE',
 		'th',
+		'tok',
 		'tr',
 		'uk',
 		'vi',
@@ -55,13 +50,14 @@ module.exports = {
 		'zh-TW',
 	],
 	sourceLocale: 'en-US',
+	fallbackLocales: {default: 'en-US'},
 	catalogs: [
 		{
-			path: 'src/locales/{locale}/messages',
+			path: 'src/features/i18n/locales/{locale}/messages',
 			include: ['src'],
 			exclude: ['**/node_modules/**', '**/*.d.ts'],
 		},
 	],
-	format: 'po',
+	format: formatter({lineNumbers: false}),
 	compileNamespace: 'es',
 };

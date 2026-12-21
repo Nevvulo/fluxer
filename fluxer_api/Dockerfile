@@ -1,25 +1,13 @@
-ARG BUILD_SHA
-ARG BUILD_NUMBER
-ARG BUILD_TIMESTAMP
-ARG RELEASE_CHANNEL=nightly
+# SPDX-License-Identifier: AGPL-3.0-or-later
+ARG BUILD_VERSION
 
-FROM node:24-bookworm-slim AS base
+FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS base
 
 WORKDIR /usr/src/app
 
-RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
+RUN npm install -g pnpm@11.27.0
 
-FROM base AS generator
-
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches/ ./patches/
-COPY packages/config/ ./packages/config/
-COPY packages/constants/ ./packages/constants/
-
-RUN pnpm install --frozen-lockfile --filter @fluxer/config...
-RUN pnpm --filter @fluxer/config generate
-
-FROM base AS deps
+FROM base AS deploy
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
 		build-essential \
@@ -27,63 +15,57 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 		libssl-dev \
 		pkg-config \
 		openssl \
-		libvips-dev \
-		libsqlite3-dev \
 		python3 && \
 	rm -rf /var/lib/apt/lists/*
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches/ ./patches/
-COPY packages/ ./packages/
-COPY fluxer_api/package.json ./fluxer_api/
+COPY . .
 
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter fluxer_api run build
+RUN pnpm deploy --legacy --filter=fluxer_api --prod --config.allow-unused-patches=true /out && \
+	rm -rf /out/pkgs /out/dist && \
+	find /out/node_modules -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.js.map' -o -name '*.mjs.map' -o -name '*.cjs.map' -o -name '*.ts.map' \) -delete
 
-FROM node:24-bookworm-slim
+FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b
 
-ARG BUILD_SHA
-ARG BUILD_NUMBER
-ARG BUILD_TIMESTAMP
-ARG RELEASE_CHANNEL
+ARG BUILD_VERSION
+ARG SOURCE_SHA
+ARG SOURCE_DATE
+
+LABEL org.opencontainers.image.title="fluxer-api"
+LABEL org.opencontainers.image.description="Fluxer HTTP API and background workers"
+LABEL org.opencontainers.image.licenses="AGPL-3.0-or-later"
+LABEL org.opencontainers.image.vendor="Fluxer"
+LABEL org.opencontainers.image.url="https://fluxer.com"
+LABEL org.opencontainers.image.documentation="https://docs.fluxer.com"
+LABEL org.opencontainers.image.source="https://github.com/fluxerapp/fluxer"
+LABEL org.opencontainers.image.version="${BUILD_VERSION}"
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
+LABEL org.opencontainers.image.created="${SOURCE_DATE}"
+LABEL app.fluxer.build-version="${BUILD_VERSION}"
 
 WORKDIR /usr/src/app/fluxer_api
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-		curl \
-		openssl \
-		libimage-exiftool-perl \
-		libvips \
-		libvips-dev \
-		libsqlite3-0 && \
+		ca-certificates && \
 	rm -rf /var/lib/apt/lists/*
 
-RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
+COPY --from=deploy --chown=65532:65532 /out ./
+COPY --from=deploy --chown=65532:65532 /usr/src/app/fluxer_api/dist ./dist
+COPY --from=deploy --chown=65532:65532 /usr/src/app/fluxer_api/bin ./bin
+COPY --from=deploy --chown=65532:65532 /usr/src/app/tsconfigs /usr/src/app/tsconfigs
 
-COPY --from=deps /usr/src/app/node_modules /usr/src/app/node_modules
-COPY --from=deps /usr/src/app/fluxer_api/node_modules ./node_modules
-COPY --from=deps /usr/src/app/packages /usr/src/app/packages
-COPY --from=generator /usr/src/app/packages/config/src/ConfigSchema.json /usr/src/app/packages/config/src/ConfigSchema.json
-COPY --from=generator /usr/src/app/packages/config/src/MasterZodSchema.generated.tsx /usr/src/app/packages/config/src/MasterZodSchema.generated.tsx
-COPY tsconfigs /usr/src/app/tsconfigs
-COPY fluxer_api/package.json ./
-COPY fluxer_api/tsconfig.json fluxer_api/tsconfig.worker.json ./
-COPY fluxer_api/src ./src
-
-RUN mkdir -p /usr/src/app/.cache/corepack && \
-	chown -R nobody:nogroup /usr/src/app
-RUN mkdir -p /data/sqlite && chown -R nobody:nogroup /data
+RUN mkdir -p /run/fluxer && \
+	chmod 700 /run/fluxer && \
+	chown 65532:65532 /usr/src/app /usr/src/app/fluxer_api /run/fluxer
 
 ENV HOME=/usr/src/app
-ENV COREPACK_HOME=/usr/src/app/.cache/corepack
 ENV NODE_ENV=production
-ENV NODE_OPTIONS="--max-old-space-size=2048"
-ENV BUILD_SHA=${BUILD_SHA}
-ENV BUILD_NUMBER=${BUILD_NUMBER}
-ENV BUILD_TIMESTAMP=${BUILD_TIMESTAMP}
-ENV RELEASE_CHANNEL=${RELEASE_CHANNEL}
+ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+ENV BUILD_VERSION=${BUILD_VERSION}
 
-USER nobody
+USER 65532:65532
 
 EXPOSE 8080
 
-CMD ["pnpm", "start"]
+CMD ["node", "dist/AppEntrypoint.js"]
